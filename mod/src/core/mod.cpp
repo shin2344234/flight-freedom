@@ -26,6 +26,17 @@ namespace
     std::atomic<bool> g_stop{false};
     HANDLE g_thread = nullptr;
 
+    // The patch's own address, or the previous build's when the context
+    // pattern matches there and not at the first.
+    uintptr_t PatchRva(const fp::sig::BytePatch& p)
+    {
+        if (!p.rvaAlt || !p.ctx) return p.rva;
+        const uintptr_t base = fp::mem::Game().base;
+        if (fp::mem::MatchAt(base + p.rva - p.ctxBack, p.ctx)) return p.rva;
+        if (fp::mem::MatchAt(base + p.rvaAlt - p.ctxBack, p.ctx)) return p.rvaAlt;
+        return p.rva;
+    }
+
     // FlightFreedom.ini next to the plugin, [settings] section.
     float ReadSetting(const wchar_t* key, const wchar_t* fallback)
     {
@@ -140,7 +151,7 @@ namespace
         WriteDefaultIni();
         const Settings s = ReadSettings();
 
-        LOG("[mod] %s %s for Crimson Desert 2.06.00 (exe 1.0.0.3840). Settings: Ceiling=%s NoFlyZones=%d "
+        LOG("[mod] %s %s for Crimson Desert 2.06.01 (exe 1.0.0.3850, also 3840). Settings: Ceiling=%s NoFlyZones=%d "
             "AbyssSummon=%d PlatformSummon=%d BlockedSummon=%d RoofSummon=%d TownFlight=%d HideMapNoFly=%d BlackstarStays=%d BlackstarCooldown=%d SkystreakerCooldown=%d Probe=%d", FP_NAME,
             FP_VERSION, s.ceiling == 0.0f ? "0 (game's own)" : (s.ceiling < 0.0f ? "-1 (none)" : "custom"),
             s.noFlyZones ? 1 : 0, s.abyssSummon ? 1 : 0, s.platformSummon ? 1 : 0, s.blockedSummon ? 1 : 0, s.roofSummon ? 1 : 0,
@@ -156,14 +167,14 @@ namespace
         // The two byte patches. Each checks the original bytes first and says
         // so if they are not what this build carries.
         if (s.noFlyZones)
-            fp::sites::ApplyPatch(fp::sig::kPatch_NoFlyZones.name, fp::sig::kPatch_NoFlyZones.rva,
+            fp::sites::ApplyPatch(fp::sig::kPatch_NoFlyZones.name, PatchRva(fp::sig::kPatch_NoFlyZones),
                                   fp::sig::kPatch_NoFlyZones.orig, fp::sig::kPatch_NoFlyZones.repl,
                                   fp::sig::kPatch_NoFlyZones.len, fp::sig::kPatch_NoFlyZones.ctx, fp::sig::kPatch_NoFlyZones.ctxBack);
         else
             LOG("[patch] NoFlyZones is 0: regions keep their block lists, so a flyer can still be dismounted "
                 "where the game lists its mount, and a ride into such a region is still refused.");
         if (s.abyssSummon)
-            fp::sites::ApplyPatch(fp::sig::kPatch_AbyssSummon.name, fp::sig::kPatch_AbyssSummon.rva,
+            fp::sites::ApplyPatch(fp::sig::kPatch_AbyssSummon.name, PatchRva(fp::sig::kPatch_AbyssSummon),
                                   fp::sig::kPatch_AbyssSummon.orig, fp::sig::kPatch_AbyssSummon.repl,
                                   fp::sig::kPatch_AbyssSummon.len, fp::sig::kPatch_AbyssSummon.ctx, fp::sig::kPatch_AbyssSummon.ctxBack);
         else
@@ -174,7 +185,7 @@ namespace
             LOG("[patch] PlatformSummon is 1 and does nothing on this build: the game no longer refuses a summon "
                 "because of what you are standing on, so there is nothing to patch.");
         if (s.blockedSummon)
-            fp::sites::ApplyPatch(fp::sig::kPatch_BlockedSummon.name, fp::sig::kPatch_BlockedSummon.rva,
+            fp::sites::ApplyPatch(fp::sig::kPatch_BlockedSummon.name, PatchRva(fp::sig::kPatch_BlockedSummon),
                                   fp::sig::kPatch_BlockedSummon.orig, fp::sig::kPatch_BlockedSummon.repl,
                                   fp::sig::kPatch_BlockedSummon.len, fp::sig::kPatch_BlockedSummon.ctx, fp::sig::kPatch_BlockedSummon.ctxBack);
         else
@@ -182,7 +193,7 @@ namespace
                 "something solid is close around you, as on the Abyss Nexus.");
         bool roofPatched = false;
         if (s.roofSummon)
-            roofPatched = fp::sites::ApplyPatch(fp::sig::kPatch_RoofSummon.name, fp::sig::kPatch_RoofSummon.rva,
+            roofPatched = fp::sites::ApplyPatch(fp::sig::kPatch_RoofSummon.name, PatchRva(fp::sig::kPatch_RoofSummon),
                                   fp::sig::kPatch_RoofSummon.orig, fp::sig::kPatch_RoofSummon.repl,
                                   fp::sig::kPatch_RoofSummon.len, fp::sig::kPatch_RoofSummon.ctx, fp::sig::kPatch_RoofSummon.ctxBack);
         else
@@ -192,7 +203,7 @@ namespace
         // in the log whether this is the check that refused it.
         fp::roof::Install(roofPatched);
         if (s.townFlight)
-            fp::sites::ApplyPatch(fp::sig::kPatch_TownFlight.name, fp::sig::kPatch_TownFlight.rva,
+            fp::sites::ApplyPatch(fp::sig::kPatch_TownFlight.name, PatchRva(fp::sig::kPatch_TownFlight),
                                   fp::sig::kPatch_TownFlight.orig, fp::sig::kPatch_TownFlight.repl,
                                   fp::sig::kPatch_TownFlight.len, fp::sig::kPatch_TownFlight.ctx, fp::sig::kPatch_TownFlight.ctxBack);
         else
@@ -201,7 +212,7 @@ namespace
         // Only what the world map draws. Nothing the game decides reads it.
         if (s.hideMapNoFly)
         {
-            if (fp::sites::ApplyPatch(fp::sig::kPatch_HideMapNoFly.name, fp::sig::kPatch_HideMapNoFly.rva,
+            if (fp::sites::ApplyPatch(fp::sig::kPatch_HideMapNoFly.name, PatchRva(fp::sig::kPatch_HideMapNoFly),
                                       fp::sig::kPatch_HideMapNoFly.orig, fp::sig::kPatch_HideMapNoFly.repl,
                                       fp::sig::kPatch_HideMapNoFly.len, fp::sig::kPatch_HideMapNoFly.ctx,
                                       fp::sig::kPatch_HideMapNoFly.ctxBack))

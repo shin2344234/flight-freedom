@@ -351,6 +351,13 @@ namespace fp::sig
     // offsets down by 8 or 2) and keeps its logic and its two callers, so
     // its ctx is new again. 1.1.21 refuses every patch there.
     //
+    // Exe 1.0.0.3850 (Steam build 27031466, 2.06.01) moved code in the first
+    // part of the image back by 0x110 and left the validator, the roof site
+    // and the map site where they were. NoFlyZones is +0x19A5A90 and
+    // TownFlight +0x2590B80, same bytes and same ctx as on 3840. Each patch
+    // carries the 3840 address as rvaAlt, used only when the ctx does not
+    // match at the 3850 one, so 3840 still gets its patches.
+    //
     // That update showed what three original bytes are worth. On 3446,
     // +0x18A9440 is the start of an unrelated function that also opens with
     // `48 89 5C`, so 1.1.10 wrote `xor eax,eax; ret` over it. Each patch now
@@ -364,9 +371,10 @@ namespace fp::sig
     {
         const char* name; uintptr_t rva; const uint8_t* orig; const uint8_t* repl; unsigned len;
         const char* ctx; unsigned ctxBack;
+        uintptr_t rvaAlt = 0;   // the previous build's address, tried when ctx does not match at rva
     };
 
-    // +0x19A5BA0 answers whether any region the actor stands in, or a parent
+    // +0x19A5A90 (+0x19A5BA0 on 3840) answers whether any region the actor stands in, or a parent
     // of it, lists the mount's category in its block list. It has exactly two
     // callers: the summon validator (ClientMercenaryClanActorComponent slot
     // 41) and ConditionData_IsVehicleAllowedInEnteredRegion, which is what
@@ -377,8 +385,8 @@ namespace fp::sig
     inline constexpr const char* kNoFlyZones_Ctx =
         "48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 4C 89 64 24 20 55 41 56 41 57 "
         "48 8D 6C 24 B9 48 81 EC C0 00 00 00 4C 8B FA";
-    inline constexpr BytePatch kPatch_NoFlyZones = { "NoFlyZones", 0x19A5BA0, kNoFlyZones_Orig, kNoFlyZones_Repl, 3,
-                                                     kNoFlyZones_Ctx, 0 };
+    inline constexpr BytePatch kPatch_NoFlyZones = { "NoFlyZones", 0x19A5A90, kNoFlyZones_Orig, kNoFlyZones_Repl, 3,
+                                                     kNoFlyZones_Ctx, 0, 0x19A5BA0 };
 
     // +0xB6314B is the `je` in the validator that skips writing
     // eErrNoCallVehicleMercenaryRegion ("Cannot summon in this area.") when
@@ -463,7 +471,7 @@ namespace fp::sig
     inline constexpr const char* kSig_RoofCheckErr = "8B 05 ?? ?? ?? ?? 89 06 EB";
     inline constexpr unsigned kRoofCheckScan = 0x300;    // the function is 0x278 bytes on 3663 and 3732, and on 3840 its error stores are 0x1DE and 0x23B in
 
-    // +0x2590C90 is ConditionData_IsAboveRoad's condition slot. It reads the
+    // +0x2590B80 (+0x2590C90 on 3840) is ConditionData_IsAboveRoad's condition slot. It reads the
     // road type and radius baked into the condition object, asks the actor's
     // navigation component, and inverts the answer. Exactly one conditioninfo
     // row uses it, out of 10,798 on 2.03.00 and 10,785 on 2.02.00: row
@@ -476,8 +484,8 @@ namespace fp::sig
     inline constexpr uint8_t kTownFlight_Repl[] = { 0x31, 0xC0, 0xC3 };  // xor eax,eax; ret
     inline constexpr const char* kTownFlight_Ctx =
         "48 83 EC 28 48 8B 82 28 08 00 00 4C 8B C1 48 8B 48 68 C4 C1 7A 10 50 1C 41 0F B6 50 18";
-    inline constexpr BytePatch kPatch_TownFlight = { "TownFlight", 0x2590C90, kTownFlight_Orig, kTownFlight_Repl, 3,
-                                                     kTownFlight_Ctx, 0 };
+    inline constexpr BytePatch kPatch_TownFlight = { "TownFlight", 0x2590B80, kTownFlight_Orig, kTownFlight_Repl, 3,
+                                                     kTownFlight_Ctx, 0, 0x2590C90 };
 
     // The red over towns on the world map is the map's own picture of the
     // town rule and reads none of the code above, so it stays with every
