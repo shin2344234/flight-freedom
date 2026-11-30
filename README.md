@@ -178,9 +178,9 @@ clean as well, 0 of 62 on the plugin, 0 of 67 on the DMM archive and 0 of 66
 on the full one. 1.1.22 got 0 of 68 on the plugin and 0 of 66 on both
 archives. Twenty-three releases is still a short history, so the figures stay here one release at a time instead of
 collapsing into a single score. 1.1.22 reports:
-[the plugin](https://www.virustotal.com/gui/file/d392d19abb2a46a54a3cee2cbab0e2f94a892a9773e02c8727410e04ee39264a),
-[the DMM archive](https://www.virustotal.com/gui/file/bfd57fe7a11c12be456bfbff730e77ba8594b335511ee3bb9efe96e79d2f4943) and
-[the full archive](https://www.virustotal.com/gui/file/ca419fd85e8798dacd38f8203c977d60c90664351bd39fb834263a454c166b4f).
+[the plugin](https://www.virustotal.com/gui/file/da6c0ef0aba24545349265ad982aa7eac5a54892a389fe72e62b8d2a0f5ea1d9),
+[the DMM archive](https://www.virustotal.com/gui/file/5762accd096f48125705f3f0792326a089f22da6ba8bb3f4a1af0f58e9f8d0e5) and
+[the full archive](https://www.virustotal.com/gui/file/2ebed7ab89fce30c38bb25ce810e9deec27e610fa0961bd5b30a89c13fb06fb2).
 
 A scanner may object anyway, and the reason is the shape of the file. It is a
 DLL that a loader puts inside the game, and once there it rewrites instructions
@@ -200,11 +200,11 @@ release to the next, where a false-positive report clears one file only.
 
 If Defender or your browser quarantines the download, restore it and exclude
 the game's `bin64` folder, or build from source and use your own binary.
-SHA-256 for 1.1.22:
+SHA-256 for 1.1.23:
 
-    bfd57fe7a11c12be456bfbff730e77ba8594b335511ee3bb9efe96e79d2f4943  FlightFreedom-1.1.22-DMM.zip
-    ca419fd85e8798dacd38f8203c977d60c90664351bd39fb834263a454c166b4f  FlightFreedom-1.1.22.zip
-    d392d19abb2a46a54a3cee2cbab0e2f94a892a9773e02c8727410e04ee39264a  FlightFreedom.asi
+    5762accd096f48125705f3f0792326a089f22da6ba8bb3f4a1af0f58e9f8d0e5  FlightFreedom-1.1.23-DMM.zip
+    2ebed7ab89fce30c38bb25ce810e9deec27e610fa0961bd5b30a89c13fb06fb2  FlightFreedom-1.1.23.zip
+    da6c0ef0aba24545349265ad982aa7eac5a54892a389fe72e62b8d2a0f5ea1d9  FlightFreedom.asi
 
 ## Building
 
