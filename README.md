@@ -1,6 +1,6 @@
 # Flight Freedom
 
-Removes the flying ceiling and the no-fly zones in Crimson Desert 2.06.00, lets
+Removes the flying ceiling and the no-fly zones in Crimson Desert 2.06.01, lets
 a mount be summoned inside the Abyss, stops towns throwing you off in the air,
 keeps Blackstar where you leave him, and takes away his hour-long summon
 cooldown.
@@ -15,14 +15,14 @@ file touched and nothing written to a save.
 
 [Plugin manual](mod/README.md)
 
-Built for game 2.06.00, exe 1.0.0.3840, the 26 November update. On 2.05.01,
-exe 1.0.0.3732, use 1.1.21, the last build made for it.
+Built for game 2.06.01, exe 1.0.0.3850, the 30 November hotfix, and it still
+runs on 2.06.00, exe 1.0.0.3840. On 2.05.01, exe 1.0.0.3732, use 1.1.21, the
+last build made for it.
 
-New in 1.1.22. The 26 November patch moved every patch address and the layout
-of the data tables, so this release is the port to 3840. It ran in my game on
-26 November, and the log shows `NoFlyZones` applied. It is not tested in play,
-though. Two settings are new and nobody has played either: `SkystreakerCooldown`
-and `HideMapNoFly`, both off by default. Please report anything that looks wrong.
+New in 1.1.23. The 30 November hotfix moved two of the patch sites,
+`NoFlyZones` and `TownFlight`, by 0x110 bytes, and 1.1.22 refused both on the
+new exe. 1.1.23 has the new addresses and keeps the 3840 ones as a fallback.
+It is not tested in play. Please report anything that looks wrong.
 
 ## What it changes
 
