@@ -176,8 +176,9 @@ its own and inside the full archive. 1.1.20 is clean on all three files again, 0
 plugin, 0 of 67 on the DMM archive and 0 of 67 on the full one. 1.1.21 is
 clean as well, 0 of 62 on the plugin, 0 of 67 on the DMM archive and 0 of 66
 on the full one. 1.1.22 got 0 of 68 on the plugin and 0 of 66 on both
-archives. Twenty-three releases is still a short history, so the figures stay here one release at a time instead of
-collapsing into a single score. 1.1.22 reports:
+archives. 1.1.23, for the 30 November hotfix, got 0 of 66 on the plugin and
+0 of 67 on both archives. Twenty-four releases is still a short history, so the figures stay here one release at a time instead of
+collapsing into a single score. 1.1.23 reports:
 [the plugin](https://www.virustotal.com/gui/file/da6c0ef0aba24545349265ad982aa7eac5a54892a389fe72e62b8d2a0f5ea1d9),
 [the DMM archive](https://www.virustotal.com/gui/file/5762accd096f48125705f3f0792326a089f22da6ba8bb3f4a1af0f58e9f8d0e5) and
 [the full archive](https://www.virustotal.com/gui/file/2ebed7ab89fce30c38bb25ce810e9deec27e610fa0961bd5b30a89c13fb06fb2).
