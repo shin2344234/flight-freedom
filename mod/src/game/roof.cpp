@@ -97,7 +97,7 @@ namespace fp::roof
         }
         const uintptr_t call   = at + sig::kOff_RoofCheckCall;
         const uintptr_t target = mem::RipAt(call, 5);
-        if (mem::Rva(at + sig::kOff_RoofCheckJe) != sig::kPatch_RoofSummon.rva)
+        if (!sig::kPatch_RoofSummon.At(mem::Rva(at + sig::kOff_RoofCheckJe)))
             LOG_ERR("[roof] the check's call is at +0x%llX, which does not lead to RoofSummon's site at +0x%llX. "
                     "Hooking it anyway, since the hook only logs.",
                     static_cast<unsigned long long>(mem::Rva(call)),

@@ -26,7 +26,7 @@ namespace
     std::atomic<bool> g_stop{false};
     HANDLE g_thread = nullptr;
 
-    // The patch's own address, or the previous build's when the context
+    // The patch's own address, or an earlier build's when the context
     // pattern matches there and not at the first.
     uintptr_t PatchRva(const fp::sig::BytePatch& p)
     {
@@ -34,6 +34,7 @@ namespace
         const uintptr_t base = fp::mem::Game().base;
         if (fp::mem::MatchAt(base + p.rva - p.ctxBack, p.ctx)) return p.rva;
         if (fp::mem::MatchAt(base + p.rvaAlt - p.ctxBack, p.ctx)) return p.rvaAlt;
+        if (p.rvaAlt2 && fp::mem::MatchAt(base + p.rvaAlt2 - p.ctxBack, p.ctx)) return p.rvaAlt2;
         return p.rva;
     }
 

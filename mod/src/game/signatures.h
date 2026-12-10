@@ -372,6 +372,8 @@ namespace fp::sig
         const char* name; uintptr_t rva; const uint8_t* orig; const uint8_t* repl; unsigned len;
         const char* ctx; unsigned ctxBack;
         uintptr_t rvaAlt = 0;   // the previous build's address, tried when ctx does not match at rva
+        uintptr_t rvaAlt2 = 0;  // and the build before that, tried last
+        bool At(uintptr_t r) const { return r == rva || (rvaAlt && r == rvaAlt) || (rvaAlt2 && r == rvaAlt2); }
     };
 
     // +0x19A5A90 (+0x19A5BA0 on 3840) answers whether any region the actor stands in, or a parent
@@ -385,8 +387,8 @@ namespace fp::sig
     inline constexpr const char* kNoFlyZones_Ctx =
         "48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 4C 89 64 24 20 55 41 56 41 57 "
         "48 8D 6C 24 B9 48 81 EC C0 00 00 00 4C 8B FA";
-    inline constexpr BytePatch kPatch_NoFlyZones = { "NoFlyZones", 0x19A5A90, kNoFlyZones_Orig, kNoFlyZones_Repl, 3,
-                                                     kNoFlyZones_Ctx, 0, 0x19A5BA0 };
+    inline constexpr BytePatch kPatch_NoFlyZones = { "NoFlyZones", 0x19D10B0, kNoFlyZones_Orig, kNoFlyZones_Repl, 3,
+                                                     kNoFlyZones_Ctx, 0, 0x19A5A90, 0x19A5BA0 };
 
     // +0xB6314B is the `je` in the validator that skips writing
     // eErrNoCallVehicleMercenaryRegion ("Cannot summon in this area.") when
@@ -396,8 +398,8 @@ namespace fp::sig
     inline constexpr uint8_t kAbyssSummon_Repl[] = { 0xEB, 0x7D };       // jmp +0x7D
     // call <the routine above>; test al,al; je; mov eax,[rip+error]; mov [rsi],eax
     inline constexpr const char* kAbyssSummon_Ctx = "E8 ?? ?? ?? ?? 84 C0 74 7D 8B 05 ?? ?? ?? ?? 89 06 48 8D 44 24 70";
-    inline constexpr BytePatch kPatch_AbyssSummon = { "AbyssSummon", 0xB6314B, kAbyssSummon_Orig, kAbyssSummon_Repl, 2,
-                                                      kAbyssSummon_Ctx, 7 };
+    inline constexpr BytePatch kPatch_AbyssSummon = { "AbyssSummon", 0xB822FB, kAbyssSummon_Orig, kAbyssSummon_Repl, 2,
+                                                      kAbyssSummon_Ctx, 7, 0xB6314B };
 
     // PlatformSummon patched a `je` in the validator body (+0x9DD6A6 on
     // 2.03.02) that skipped writing eErrNoCallVehicleMercenaryMovableNavigation
@@ -423,8 +425,8 @@ namespace fp::sig
     inline constexpr uint8_t kBlockedSummon_Repl[] = { 0xEB, 0x35 };     // jmp +0x35
     // call <the helper>; mov eax,[rbp+0x278]; test eax,eax; je; mov [rsi],eax
     inline constexpr const char* kBlockedSummon_Ctx = "E8 ?? ?? ?? ?? 8B 85 78 02 00 00 85 C0 74 35 89 06 48 8D 05";
-    inline constexpr BytePatch kPatch_BlockedSummon = { "BlockedSummon", 0xB6327A, kBlockedSummon_Orig, kBlockedSummon_Repl, 2,
-                                                        kBlockedSummon_Ctx, 13 };
+    inline constexpr BytePatch kPatch_BlockedSummon = { "BlockedSummon", 0xB8242E, kBlockedSummon_Orig, kBlockedSummon_Repl, 2,
+                                                        kBlockedSummon_Ctx, 13, 0xB6327A };
 
     // Later in validator2, for a mount whose info carries flag 4 (the test
     // at +0xAE4238; the others leave through +0xAE462F straight away), the
@@ -443,14 +445,19 @@ namespace fp::sig
     // r14d is still the function's zero register, so the eight retries and
     // the refusal are skipped and nothing else changes. Found 6 November
     // 2026 on 3576; nobody has played it yet.
-    inline constexpr uint8_t kRoofSummon_Orig[] = { 0x0F, 0x84, 0x0F, 0x02, 0x00, 0x00 };  // je +0x20F
-    inline constexpr uint8_t kRoofSummon_Repl[] = { 0x90, 0xE9, 0x0F, 0x02, 0x00, 0x00 };  // nop; jmp +0x20F
+    // Only the two opcode bytes are written: `0F 84 rel32` (je) becomes
+    // `90 E9 rel32` (nop; jmp), and the same displacement lands on the same
+    // target (the je ends at site+6, the jmp at site+1+5). The displacement
+    // was +0x20C on 3663, +0x20F on 3840 and 3850 and is +0x20B on 3999, so
+    // it is left to the game and the ctx pins it with wildcards.
+    inline constexpr uint8_t kRoofSummon_Orig[] = { 0x0F, 0x84 };  // je rel32
+    inline constexpr uint8_t kRoofSummon_Repl[] = { 0x90, 0xE9 };  // nop; jmp rel32
     // lea r9,[rsp+0x20]; movzx r8d,r13b; mov rdx,r12; lea rcx,[rbp+0x278];
     // call <the check>; mov edi,[rax]; test edi,edi; je; call
     inline constexpr const char* kRoofSummon_Ctx =
         "4C 8D 4C 24 20 45 0F B6 C5 49 8B D4 48 8D 8D 78 02 00 00 E8 ?? ?? ?? ?? 8B 38 85 FF 0F 84 ?? ?? ?? ?? E8";
-    inline constexpr BytePatch kPatch_RoofSummon = { "RoofSummon", 0xB6353A, kRoofSummon_Orig, kRoofSummon_Repl, 6,
-                                                     kRoofSummon_Ctx, 28 };
+    inline constexpr BytePatch kPatch_RoofSummon = { "RoofSummon", 0xB826EE, kRoofSummon_Orig, kRoofSummon_Repl, 2,
+                                                     kRoofSummon_Ctx, 28, 0xB6353A };
 
     // The check that je tests, +0xB63BF0 on 3840, hooked only to log what it
     // answers (roof.cpp); the answer is never changed. The call in front of
@@ -484,8 +491,8 @@ namespace fp::sig
     inline constexpr uint8_t kTownFlight_Repl[] = { 0x31, 0xC0, 0xC3 };  // xor eax,eax; ret
     inline constexpr const char* kTownFlight_Ctx =
         "48 83 EC 28 48 8B 82 28 08 00 00 4C 8B C1 48 8B 48 68 C4 C1 7A 10 50 1C 41 0F B6 50 18";
-    inline constexpr BytePatch kPatch_TownFlight = { "TownFlight", 0x2590B80, kTownFlight_Orig, kTownFlight_Repl, 3,
-                                                     kTownFlight_Ctx, 0, 0x2590C90 };
+    inline constexpr BytePatch kPatch_TownFlight = { "TownFlight", 0x25AD2B0, kTownFlight_Orig, kTownFlight_Repl, 3,
+                                                     kTownFlight_Ctx, 0, 0x2590B80, 0x2590C90 };
 
     // The red over towns on the world map is the map's own picture of the
     // town rule and reads none of the code above, so it stays with every
@@ -509,10 +516,10 @@ namespace fp::sig
     // movzx eax,byte [rsi+0x2FB]; test al,al; jne; mov rcx,rsi; call <the
     // ride check>; mov eax,[rsi+0x2C8]; cmp [rsi+0x2FA],dil; je; test eax,eax; je
     inline constexpr const char* kHideMapNoFly_Ctx =
-        "0F B6 86 FB 02 00 00 84 C0 0F 85 ?? ?? ?? ?? 48 8B CE E8 ?? ?? ?? ?? "
-        "8B 86 C8 02 00 00 40 38 BE FA 02 00 00 74 44 85 C0 0F 84";
-    inline constexpr BytePatch kPatch_HideMapNoFly = { "HideMapNoFly", 0x102B336, kHideMapNoFly_Orig, kHideMapNoFly_Repl, 2,
-                                                       kHideMapNoFly_Ctx, 36 };
+        "0F B6 ?? FB 02 00 00 84 C0 0F 85 ?? ?? ?? ?? 48 8B ?? E8 ?? ?? ?? ?? "
+        "8B ?? C8 02 00 00 40 38 ?? FA 02 00 00 74 44 85 C0 0F 84";
+    inline constexpr BytePatch kPatch_HideMapNoFly = { "HideMapNoFly", 0x1047DB6, kHideMapNoFly_Orig, kHideMapNoFly_Repl, 2,
+                                                       kHideMapNoFly_Ctx, 36, 0x102B336 };
 
     // --- Blackstar's takeoff (BlackstarStays) --------------------------------
     // Every action an AI chart starts goes through one function (+0x2391FD0
