@@ -1,11 +1,14 @@
 # Flight Freedom
 
-Lifts the mount restrictions in Crimson Desert 2.06.01 (exe 1.0.0.3850):
+Lifts the mount restrictions in Crimson Desert 2.07.00 (exe 1.0.0.3999):
 the 1350 flying ceiling, the region rule that dismounts you at altitude and
 keeps mounts out of listed regions, the "Cannot summon in this area." refusal
 inside the Abyss, the rule that throws you off when you fly low over a
 town, Blackstar flying away on his own about 30 seconds after he lands, and
 his hour-long summon cooldown.
+
+New in 1.1.24. Game 2.07.00 moved every byte patch. 1.1.24 has the 3999
+addresses, keeps the 3850 and 3840 ones as fallbacks, and was played on 3999.
 
 New in 1.1.23. The 30 November hotfix moved the `NoFlyZones` and
 `TownFlight` patch sites, and 1.1.22 refused both on exe 1.0.0.3850. 1.1.23
@@ -148,8 +151,8 @@ The hooks and patches are restored when the plugin unloads.
 
 ## Known limits
 
-- Built for 2.06.01 (exe 1.0.0.3850), the 30 November hotfix, and runs on
-  2.06.00 (exe 1.0.0.3840) too. On 2.05.01
+- Built for 2.07.00 (exe 1.0.0.3999), and runs on 2.06.01 (exe 1.0.0.3850)
+  and 2.06.00 (exe 1.0.0.3840) too. On 2.05.01
   (exe 1.0.0.3732) use 1.1.21. A patch will
   not apply on a different build, and the log names each one that refused.
   The ceiling is found by name and not by address, so it usually keeps
