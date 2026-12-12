@@ -1,6 +1,6 @@
 # Flight Freedom
 
-Removes the flying ceiling and the no-fly zones in Crimson Desert 2.07.00, lets
+Removes the flying ceiling and the no-fly zones in Crimson Desert 2.07.01, lets
 a mount be summoned inside the Abyss, stops towns throwing you off in the air,
 keeps Blackstar where you leave him, and takes away his hour-long summon
 cooldown.
@@ -15,9 +15,14 @@ file touched and nothing written to a save.
 
 [Plugin manual](mod/README.md)
 
-Built for game 2.07.00, exe 1.0.0.3999, and it still runs on 2.06.01 and
-2.06.00, exes 1.0.0.3850 and 1.0.0.3840. On 2.05.01, exe 1.0.0.3732, use 1.1.21, the
+Built for game 2.07.01, exe 1.0.0.4014, and it still runs on 2.07.00, 2.06.01
+and 2.06.00, exes 1.0.0.3999, 1.0.0.3850 and 1.0.0.3840. On 2.05.01, exe 1.0.0.3732, use 1.1.21, the
 last build made for it.
+
+New in 1.1.25. Game 2.07.01 moved the code behind all six byte patches, and
+1.1.24 refuses every one of them on it. 1.1.25 has the 4014 addresses and keeps
+the older ones as fallbacks. It is checked against the 4014 exe and not tested
+in play. If you play it on 4014, please say how it went, working or not.
 
 New in 1.1.24. Game 2.07.00 moved every byte patch, and one jump's
 displacement changed from +0x20F to +0x20B, so the pattern leaves it to the
@@ -184,10 +189,10 @@ on the full one. 1.1.22 got 0 of 68 on the plugin and 0 of 66 on both
 archives. 1.1.23, for the 30 November hotfix, got 0 of 66 on the plugin and
 0 of 67 on both archives. 1.1.24, for 2.07.00, got 0 of 69 on the plugin, 0 of 66
 on the DMM archive and 0 of 67 on the full one. Twenty-five releases is still a short history, so the figures stay here one release at a time instead of
-collapsing into a single score. 1.1.24 reports:
-[the plugin](https://www.virustotal.com/gui/file/2035baed5809e2ae3e51a4671322d1af3deaaa97d5da5a11c9c7e3b23ecd1f9c),
-[the DMM archive](https://www.virustotal.com/gui/file/73f42459c793f1f42f861552bb3ceb62a19ccdb9318b1919a263ae4672e70652) and
-[the full archive](https://www.virustotal.com/gui/file/58fef31e2e7807c20f5c0101280eb4e1343347de671c40bab781c4aa9d259062).
+collapsing into a single score. 1.1.25 reports:
+[the plugin](https://www.virustotal.com/gui/file/4c2527fda6cfb8be06995141574ade4c4ef9e182ae887c5a9bb6a5d31191e9c9),
+[the DMM archive](https://www.virustotal.com/gui/file/302f88bd263a69a64c175b97883b1d9dfd4052955bd01506bdf1869db6a241ff) and
+[the full archive](https://www.virustotal.com/gui/file/f97e2a18f7109f9eadc7c06c9ae8759edd5b5dabe9bc532efcf0282d22fbd4e1).
 
 A scanner may object anyway, and the reason is the shape of the file. It is a
 DLL that a loader puts inside the game, and once there it rewrites instructions
@@ -207,11 +212,11 @@ release to the next, where a false-positive report clears one file only.
 
 If Defender or your browser quarantines the download, restore it and exclude
 the game's `bin64` folder, or build from source and use your own binary.
-SHA-256 for 1.1.24:
+SHA-256 for 1.1.25:
 
-    73f42459c793f1f42f861552bb3ceb62a19ccdb9318b1919a263ae4672e70652  FlightFreedom-1.1.24-DMM.zip
-    58fef31e2e7807c20f5c0101280eb4e1343347de671c40bab781c4aa9d259062  FlightFreedom-1.1.24.zip
-    2035baed5809e2ae3e51a4671322d1af3deaaa97d5da5a11c9c7e3b23ecd1f9c  FlightFreedom.asi
+    302f88bd263a69a64c175b97883b1d9dfd4052955bd01506bdf1869db6a241ff  FlightFreedom-1.1.25-DMM.zip
+    f97e2a18f7109f9eadc7c06c9ae8759edd5b5dabe9bc532efcf0282d22fbd4e1  FlightFreedom-1.1.25.zip
+    4c2527fda6cfb8be06995141574ade4c4ef9e182ae887c5a9bb6a5d31191e9c9  FlightFreedom.asi
 
 ## Building
 
