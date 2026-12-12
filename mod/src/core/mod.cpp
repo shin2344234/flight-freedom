@@ -35,6 +35,7 @@ namespace
         if (fp::mem::MatchAt(base + p.rva - p.ctxBack, p.ctx)) return p.rva;
         if (fp::mem::MatchAt(base + p.rvaAlt - p.ctxBack, p.ctx)) return p.rvaAlt;
         if (p.rvaAlt2 && fp::mem::MatchAt(base + p.rvaAlt2 - p.ctxBack, p.ctx)) return p.rvaAlt2;
+        if (p.rvaAlt3 && fp::mem::MatchAt(base + p.rvaAlt3 - p.ctxBack, p.ctx)) return p.rvaAlt3;
         return p.rva;
     }
 
