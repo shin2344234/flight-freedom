@@ -188,7 +188,9 @@ clean as well, 0 of 62 on the plugin, 0 of 67 on the DMM archive and 0 of 66
 on the full one. 1.1.22 got 0 of 68 on the plugin and 0 of 66 on both
 archives. 1.1.23, for the 30 November hotfix, got 0 of 66 on the plugin and
 0 of 67 on both archives. 1.1.24, for 2.07.00, got 0 of 69 on the plugin, 0 of 66
-on the DMM archive and 0 of 67 on the full one. Twenty-five releases is still a short history, so the figures stay here one release at a time instead of
+on the DMM archive and 0 of 67 on the full one. 1.1.25, for 2.07.01, got 0 of
+69 on the plugin and 0 of 67 on both archives. Twenty-six releases is still a
+short history, so the figures stay here one release at a time instead of
 collapsing into a single score. 1.1.25 reports:
 [the plugin](https://www.virustotal.com/gui/file/4c2527fda6cfb8be06995141574ade4c4ef9e182ae887c5a9bb6a5d31191e9c9),
 [the DMM archive](https://www.virustotal.com/gui/file/302f88bd263a69a64c175b97883b1d9dfd4052955bd01506bdf1869db6a241ff) and
