@@ -7,6 +7,11 @@ inside the Abyss, the rule that throws you off when you fly low over a
 town, Blackstar flying away on his own about 30 seconds after he lands, and
 his hour-long summon cooldown.
 
+New in 1.1.26. It runs on the Epic Games version, whose exe has the patched code
+at other addresses than Steam's. A patch that is at none of its known addresses
+is now found by searching the game for the code around it. keykey13 played it on
+Epic and confirmed it works. The log also names the exe version.
+
 New in 1.1.25. Game 2.07.01 moved all six byte patches, and 1.1.24 refuses
 every one of them on it. 1.1.25 has the 4014 addresses and keeps the older ones
 as fallbacks. It is not tested in play. If you play it on 4014, please say how it went, working or not.
@@ -158,7 +163,8 @@ The hooks and patches are restored when the plugin unloads.
 ## Known limits
 
 - Built for 2.07.01 (exe 1.0.0.4014), and runs on 2.07.00 (exe 1.0.0.3999),
-  2.06.01 (exe 1.0.0.3850) and 2.06.00 (exe 1.0.0.3840) too. On 2.05.01
+  2.06.01 (exe 1.0.0.3850) and 2.06.00 (exe 1.0.0.3840) too. Those are Steam
+  exes. The Epic Games version works from 1.1.26. On 2.05.01
   (exe 1.0.0.3732) use 1.1.21. A patch can
   refuse on a different build, and the log names each one that did.
   The ceiling is found by name and not by address, so it usually keeps

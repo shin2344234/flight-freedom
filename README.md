@@ -16,8 +16,15 @@ file touched and nothing written to a save.
 [Plugin manual](mod/README.md)
 
 Built for game 2.07.01, exe 1.0.0.4014, and it still runs on 2.07.00, 2.06.01
-and 2.06.00, exes 1.0.0.3999, 1.0.0.3850 and 1.0.0.3840. On 2.05.01, exe 1.0.0.3732, use 1.1.21, the
+and 2.06.00, exes 1.0.0.3999, 1.0.0.3850 and 1.0.0.3840. Those are the Steam
+exes. The Epic Games version has its own, and 1.1.26 runs on it too. On 2.05.01, exe 1.0.0.3732, use 1.1.21, the
 last build made for it.
+
+New in 1.1.26. The Epic Games exe has the patched code at other addresses than
+Steam's, so 1.1.25 refused its patches there. When a patch is at none of its
+known addresses, 1.1.26 searches the game for the code around it and writes only
+if that code is there exactly once. keykey13 reported it, played the test build
+on Epic and confirmed it works. The log also names the exe version now.
 
 New in 1.1.25. Game 2.07.01 moved the code behind all six byte patches, and
 1.1.24 refuses every one of them on it. 1.1.25 has the 4014 addresses and keeps
@@ -192,10 +199,10 @@ archives. 1.1.23, for the 30 November hotfix, got 0 of 66 on the plugin and
 on the DMM archive and 0 of 67 on the full one. 1.1.25, for 2.07.01, got 0 of
 69 on the plugin and 0 of 67 on both archives. Twenty-six releases is still a
 short history, so the figures stay here one release at a time instead of
-collapsing into a single score. 1.1.25 reports:
-[the plugin](https://www.virustotal.com/gui/file/4c2527fda6cfb8be06995141574ade4c4ef9e182ae887c5a9bb6a5d31191e9c9),
-[the DMM archive](https://www.virustotal.com/gui/file/302f88bd263a69a64c175b97883b1d9dfd4052955bd01506bdf1869db6a241ff) and
-[the full archive](https://www.virustotal.com/gui/file/f97e2a18f7109f9eadc7c06c9ae8759edd5b5dabe9bc532efcf0282d22fbd4e1).
+collapsing into a single score. 1.1.26 reports:
+[the plugin](https://www.virustotal.com/gui/file/d41c61a79ae89666bebb0b90e83f4227288feed1b51958541fc6bc75663a982a),
+[the DMM archive](https://www.virustotal.com/gui/file/75ad54792d39be053dc7c6b1736a7d33589d773bd8fde5685297a675cd43780b) and
+[the full archive](https://www.virustotal.com/gui/file/d32f4164bf66a0118aca4a5fe6117b049bc628e5d399d6ae275ced43e5135ec7).
 
 A scanner may object anyway, and the reason is the shape of the file. It is a
 DLL that a loader puts inside the game, and once there it rewrites instructions
@@ -215,11 +222,11 @@ release to the next, where a false-positive report clears one file only.
 
 If Defender or your browser quarantines the download, restore it and exclude
 the game's `bin64` folder, or build from source and use your own binary.
-SHA-256 for 1.1.25:
+SHA-256 for 1.1.26:
 
-    302f88bd263a69a64c175b97883b1d9dfd4052955bd01506bdf1869db6a241ff  FlightFreedom-1.1.25-DMM.zip
-    f97e2a18f7109f9eadc7c06c9ae8759edd5b5dabe9bc532efcf0282d22fbd4e1  FlightFreedom-1.1.25.zip
-    4c2527fda6cfb8be06995141574ade4c4ef9e182ae887c5a9bb6a5d31191e9c9  FlightFreedom.asi
+    75ad54792d39be053dc7c6b1736a7d33589d773bd8fde5685297a675cd43780b  FlightFreedom-1.1.26-DMM.zip
+    d32f4164bf66a0118aca4a5fe6117b049bc628e5d399d6ae275ced43e5135ec7  FlightFreedom-1.1.26.zip
+    d41c61a79ae89666bebb0b90e83f4227288feed1b51958541fc6bc75663a982a  FlightFreedom.asi
 
 ## Building
 
