@@ -149,16 +149,18 @@ always answer yes. That road check is used by exactly one condition row in
 the game, so nothing else changes. The in-town test is left alone, because 23
 other rows use it for bounty escalation and trade pricing.
 
-Every patch checks the original bytes before writing. On another game build
-they refuse and say so in the log instead of writing over the wrong place.
+Every patch checks the original bytes before writing. On a game build it has no
+address for, it searches the game for the code around its site and writes only
+if that code is there exactly once. If it isn't, the patch refuses and says so
+in the log.
 The hooks and patches are restored when the plugin unloads.
 
 ## Known limits
 
 - Built for 2.07.01 (exe 1.0.0.4014), and runs on 2.07.00 (exe 1.0.0.3999),
   2.06.01 (exe 1.0.0.3850) and 2.06.00 (exe 1.0.0.3840) too. On 2.05.01
-  (exe 1.0.0.3732) use 1.1.21. A patch will
-  not apply on a different build, and the log names each one that refused.
+  (exe 1.0.0.3732) use 1.1.21. A patch can
+  refuse on a different build, and the log names each one that did.
   The ceiling is found by name and not by address, so it usually keeps
   working after an update that stops the patches. 2.05.00 was the exception.
   The game changed how it stores its data tables, so 1.1.17 found neither

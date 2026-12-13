@@ -29,6 +29,8 @@
 //   dev_flag = 0x5642F2C, 8
 //
 // Bytes logged at startup and again whenever they change.
+namespace fp::sig { struct BytePatch; }
+
 namespace fp::sites
 {
     // `research` reads the [sites], [patch] and [watch] sections; without it
@@ -36,6 +38,14 @@ namespace fp::sites
     // ApplyPatch either way.
     bool Install(bool research = true);
     void Remove();
+
+    // Where a built-in patch goes in the running exe. The addresses the patch
+    // lists are tried first. When its context pattern matches at none of them,
+    // the whole image is searched for the pattern, and the result counts only
+    // when there is exactly one match, it is in executable memory, and the
+    // original bytes are there. Otherwise this returns the patch's own
+    // address, where ApplyPatch refuses. A search is logged either way.
+    uintptr_t ResolvePatch(const fp::sig::BytePatch& p);
 
     // Write `n` bytes at image+rva, only if the bytes there are exactly
     // `orig` (or already `repl`, in which case nothing is written) and, when

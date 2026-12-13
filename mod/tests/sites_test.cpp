@@ -83,6 +83,16 @@ static uint8_t* MakeRelocated()
     return page;
 }
 static volatile uint32_t g_watched = 0x11223344;
+
+// Code for ResolvePatch to search for, in an executable section of this image:
+// one sequence that is there once, and one that is there twice. g_notCode has
+// a third, in a section that cannot run.
+#pragma section(".fptest", read, execute)
+__declspec(allocate(".fptest")) extern const volatile uint8_t g_code[] = {
+    0xCC, 0xCC, 0xE8, 0x10, 0x20, 0x30, 0x40, 0x74, 0x7D, 0x5A, 0xC3, 0x91, 0x17, 0xCC,
+    0xE9, 0x01, 0x74, 0x35, 0xA7, 0x3B, 0xD6, 0x62, 0xCC,
+    0xE9, 0x02, 0x74, 0x35, 0xA7, 0x3B, 0xD6, 0x62, 0xCC };
+extern const volatile uint8_t g_notCode[] = { 0x74, 0x44, 0x9E, 0x2D, 0xB8, 0x71, 0x0C, 0xF3 };
 static uint8_t* g_builtinTarget = nullptr;
 
 // A fake table loader planted in this executable's own image, so the walk from
@@ -254,6 +264,32 @@ int main()
         Check(fp::sites::ApplyPatch("builtin", r, orig, repl, 2) && CountLines("already reads") == 1, "built-in patch is a no-op when already applied");
         Check(CountLines("not the bytes this build should have") == 1, "the refusal was logged");
         g_builtinTarget = const_cast<uint8_t*>(target);
+    }
+    {
+        const uint8_t je[2] = { 0x74, 0x7D }, jmp[2] = { 0xEB, 0x7D };
+        const uint8_t je2[2] = { 0x74, 0x35 }, jmp2[2] = { 0xEB, 0x35 };
+        const uint8_t je3[2] = { 0x74, 0x44 }, jmp3[2] = { 0xEB, 0x44 };
+        const uintptr_t code = rva(const_cast<const uint8_t*>(g_code)), other = rva(reinterpret_cast<const void*>(&Helper));
+        const char* once = "E8 ?? ?? ?? ?? 74 7D 5A C3 91 17";
+
+        fp::sig::BytePatch p = { "moved", other, je, jmp, 2, once, 5, other + 1 };
+        Check(fp::sites::ResolvePatch(p) == code + 7, "a patch at none of its addresses is found by its context");
+        Check(CountLines("moved: the code is at none") == 1, "the search was logged with the address");
+        Check(fp::sites::ApplyPatch(p.name, fp::sites::ResolvePatch(p), p.orig, p.repl, p.len, p.ctx, p.ctxBack) &&
+              g_code[7] == 0xEB && g_code[8] == 0x7D, "the found site is patched");
+        Check(fp::sites::ResolvePatch(p) == other, "a site that no longer has its original bytes is not found again");
+
+        p = { "known", other, je2, jmp2, 2, "E9 02 74 35 A7 3B D6 62", 2, other + 1, other + 2, code + 25 };
+        Check(fp::sites::ResolvePatch(p) == code + 25 && CountLines("known: ") == 0, "a listed address is used without a search");
+
+        p = { "twice", other, je2, jmp2, 2, "E9 ?? 74 35 A7 3B D6 62", 2 };
+        Check(fp::sites::ResolvePatch(p) == other && CountLines("twice: the code is at none") == 1, "two matches are refused");
+        Check(!fp::sites::ApplyPatch(p.name, other, p.orig, p.repl, p.len, p.ctx, p.ctxBack) && g_code[16] == 0x74 &&
+              g_code[25] == 0x74, "and nothing is written at either");
+
+        p = { "data", other, je3, jmp3, 2, "74 44 9E 2D B8 71 0C F3", 0 };
+        Check(g_notCode[0] == 0x74 && fp::sites::ResolvePatch(p) == other &&
+              CountLines("data: a search of the game found one match") == 1, "a match outside code is refused");
     }
     Check(CountLines("[watch] w at") == 1, "watch logged once at install");
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 // The summon validator's indoor and roof check, the one RoofSummon jumps
 // past. This hooks it for its log line only and never changes its answer,
@@ -9,6 +10,7 @@ namespace fp::roof
 {
     // Finds the check from the call in front of RoofSummon's site and hooks
     // it. `patched` is whether RoofSummon is on, which only changes what the
-    // log line says. Logs what it did either way.
-    bool Install(bool patched);
+    // log line says. `siteRva` is where RoofSummon's site resolved to on
+    // this exe. Logs what it did either way.
+    bool Install(bool patched, uintptr_t siteRva);
 }

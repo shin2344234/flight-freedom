@@ -84,7 +84,7 @@ namespace fp::roof
         }
     }
 
-    bool Install(bool patched)
+    bool Install(bool patched, uintptr_t siteRva)
     {
         g_patched = patched;
         size_t hits = 0;
@@ -97,11 +97,12 @@ namespace fp::roof
         }
         const uintptr_t call   = at + sig::kOff_RoofCheckCall;
         const uintptr_t target = mem::RipAt(call, 5);
-        if (!sig::kPatch_RoofSummon.At(mem::Rva(at + sig::kOff_RoofCheckJe)))
+        const uintptr_t je = mem::Rva(at + sig::kOff_RoofCheckJe);
+        if (je != siteRva && !sig::kPatch_RoofSummon.At(je))
             LOG_ERR("[roof] the check's call is at +0x%llX, which does not lead to RoofSummon's site at +0x%llX. "
                     "Hooking it anyway, since the hook only logs.",
                     static_cast<unsigned long long>(mem::Rva(call)),
-                    static_cast<unsigned long long>(sig::kPatch_RoofSummon.rva));
+                    static_cast<unsigned long long>(siteRva));
         if (!mem::InImage(target) || !mem::Executable(target, 16) || !mem::MatchAt(target, sig::kSig_RoofCheckEntry))
         {
             LOG_ERR("[roof] the call at +0x%llX does not lead to the indoor and roof check this build should have, "

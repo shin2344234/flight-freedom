@@ -26,17 +26,26 @@ namespace
     std::atomic<bool> g_stop{false};
     HANDLE g_thread = nullptr;
 
-    // The patch's own address, or an earlier build's when the context
-    // pattern matches there and not at the first.
-    uintptr_t PatchRva(const fp::sig::BytePatch& p)
+    // The running exe's own file version, read from its version resource.
+    // Players on other stores have builds the Steam numbers do not cover.
+    void ExeVersion(char* out, size_t n)
     {
-        if (!p.rvaAlt || !p.ctx) return p.rva;
-        const uintptr_t base = fp::mem::Game().base;
-        if (fp::mem::MatchAt(base + p.rva - p.ctxBack, p.ctx)) return p.rva;
-        if (fp::mem::MatchAt(base + p.rvaAlt - p.ctxBack, p.ctx)) return p.rvaAlt;
-        if (p.rvaAlt2 && fp::mem::MatchAt(base + p.rvaAlt2 - p.ctxBack, p.ctx)) return p.rvaAlt2;
-        if (p.rvaAlt3 && fp::mem::MatchAt(base + p.rvaAlt3 - p.ctxBack, p.ctx)) return p.rvaAlt3;
-        return p.rva;
+        snprintf(out, n, "unknown");
+        const HMODULE exe = GetModuleHandleW(nullptr);
+        const HRSRC res = FindResourceW(exe, MAKEINTRESOURCEW(1), MAKEINTRESOURCEW(16));  // RT_VERSION
+        const HGLOBAL data = res ? LoadResource(exe, res) : nullptr;
+        const auto* p = static_cast<const uint8_t*>(data ? LockResource(data) : nullptr);
+        const DWORD size = res ? SizeofResource(exe, res) : 0;
+        if (!p) return;
+        for (DWORD i = 0; i + sizeof(VS_FIXEDFILEINFO) <= size; i += 4)
+        {
+            VS_FIXEDFILEINFO f;
+            if (!fp::mem::ReadBytes(reinterpret_cast<uintptr_t>(p + i), &f, sizeof f)) return;
+            if (f.dwSignature != 0xFEEF04BD) continue;
+            snprintf(out, n, "%u.%u.%u.%u", HIWORD(f.dwFileVersionMS), LOWORD(f.dwFileVersionMS),
+                     HIWORD(f.dwFileVersionLS), LOWORD(f.dwFileVersionLS));
+            return;
+        }
     }
 
     // FlightFreedom.ini next to the plugin, [settings] section.
@@ -153,7 +162,7 @@ namespace
         WriteDefaultIni();
         const Settings s = ReadSettings();
 
-        LOG("[mod] %s %s for Crimson Desert 2.06.01 (exe 1.0.0.3850, also 3840). Settings: Ceiling=%s NoFlyZones=%d "
+        LOG("[mod] %s %s for Crimson Desert 2.07.01 (exe 1.0.0.4014, also 3999, 3850 and 3840). Settings: Ceiling=%s NoFlyZones=%d "
             "AbyssSummon=%d PlatformSummon=%d BlockedSummon=%d RoofSummon=%d TownFlight=%d HideMapNoFly=%d BlackstarStays=%d BlackstarCooldown=%d SkystreakerCooldown=%d Probe=%d", FP_NAME,
             FP_VERSION, s.ceiling == 0.0f ? "0 (game's own)" : (s.ceiling < 0.0f ? "-1 (none)" : "custom"),
             s.noFlyZones ? 1 : 0, s.abyssSummon ? 1 : 0, s.platformSummon ? 1 : 0, s.blockedSummon ? 1 : 0, s.roofSummon ? 1 : 0,
@@ -163,20 +172,22 @@ namespace
         if (s.oldLanded)
             LOG("[mod] LandedTimeout is set in the ini and is ignored. It never reached a timer: it wrote Blackstar's "
                 "ground-check distance. BlackstarStays replaces it and is on unless set to 0.");
-        LOG("[mod] game image at 0x%p, %zu bytes",
-            reinterpret_cast<void*>(fp::mem::Game().base), fp::mem::Game().size);
+        char exeVersion[48];
+        ExeVersion(exeVersion, sizeof exeVersion);
+        LOG("[mod] game image at 0x%p, %zu bytes, exe version %s",
+            reinterpret_cast<void*>(fp::mem::Game().base), fp::mem::Game().size, exeVersion);
 
         // The two byte patches. Each checks the original bytes first and says
         // so if they are not what this build carries.
         if (s.noFlyZones)
-            fp::sites::ApplyPatch(fp::sig::kPatch_NoFlyZones.name, PatchRva(fp::sig::kPatch_NoFlyZones),
+            fp::sites::ApplyPatch(fp::sig::kPatch_NoFlyZones.name, fp::sites::ResolvePatch(fp::sig::kPatch_NoFlyZones),
                                   fp::sig::kPatch_NoFlyZones.orig, fp::sig::kPatch_NoFlyZones.repl,
                                   fp::sig::kPatch_NoFlyZones.len, fp::sig::kPatch_NoFlyZones.ctx, fp::sig::kPatch_NoFlyZones.ctxBack);
         else
             LOG("[patch] NoFlyZones is 0: regions keep their block lists, so a flyer can still be dismounted "
                 "where the game lists its mount, and a ride into such a region is still refused.");
         if (s.abyssSummon)
-            fp::sites::ApplyPatch(fp::sig::kPatch_AbyssSummon.name, PatchRva(fp::sig::kPatch_AbyssSummon),
+            fp::sites::ApplyPatch(fp::sig::kPatch_AbyssSummon.name, fp::sites::ResolvePatch(fp::sig::kPatch_AbyssSummon),
                                   fp::sig::kPatch_AbyssSummon.orig, fp::sig::kPatch_AbyssSummon.repl,
                                   fp::sig::kPatch_AbyssSummon.len, fp::sig::kPatch_AbyssSummon.ctx, fp::sig::kPatch_AbyssSummon.ctxBack);
         else
@@ -187,15 +198,16 @@ namespace
             LOG("[patch] PlatformSummon is 1 and does nothing on this build: the game no longer refuses a summon "
                 "because of what you are standing on, so there is nothing to patch.");
         if (s.blockedSummon)
-            fp::sites::ApplyPatch(fp::sig::kPatch_BlockedSummon.name, PatchRva(fp::sig::kPatch_BlockedSummon),
+            fp::sites::ApplyPatch(fp::sig::kPatch_BlockedSummon.name, fp::sites::ResolvePatch(fp::sig::kPatch_BlockedSummon),
                                   fp::sig::kPatch_BlockedSummon.orig, fp::sig::kPatch_BlockedSummon.repl,
                                   fp::sig::kPatch_BlockedSummon.len, fp::sig::kPatch_BlockedSummon.ctx, fp::sig::kPatch_BlockedSummon.ctxBack);
         else
             LOG("[patch] BlockedSummon is 0: a summon is still refused with \"You cannot do that here.\" when "
                 "something solid is close around you, as on the Abyss Nexus.");
         bool roofPatched = false;
+        const uintptr_t roofRva = fp::sites::ResolvePatch(fp::sig::kPatch_RoofSummon);
         if (s.roofSummon)
-            roofPatched = fp::sites::ApplyPatch(fp::sig::kPatch_RoofSummon.name, PatchRva(fp::sig::kPatch_RoofSummon),
+            roofPatched = fp::sites::ApplyPatch(fp::sig::kPatch_RoofSummon.name, roofRva,
                                   fp::sig::kPatch_RoofSummon.orig, fp::sig::kPatch_RoofSummon.repl,
                                   fp::sig::kPatch_RoofSummon.len, fp::sig::kPatch_RoofSummon.ctx, fp::sig::kPatch_RoofSummon.ctxBack);
         else
@@ -203,9 +215,9 @@ namespace
                 "Wyvern the game says \"Cannot summon in this location.\"");
         // Either way, log what that check answers, so a refused summon says
         // in the log whether this is the check that refused it.
-        fp::roof::Install(roofPatched);
+        fp::roof::Install(roofPatched, roofRva);
         if (s.townFlight)
-            fp::sites::ApplyPatch(fp::sig::kPatch_TownFlight.name, PatchRva(fp::sig::kPatch_TownFlight),
+            fp::sites::ApplyPatch(fp::sig::kPatch_TownFlight.name, fp::sites::ResolvePatch(fp::sig::kPatch_TownFlight),
                                   fp::sig::kPatch_TownFlight.orig, fp::sig::kPatch_TownFlight.repl,
                                   fp::sig::kPatch_TownFlight.len, fp::sig::kPatch_TownFlight.ctx, fp::sig::kPatch_TownFlight.ctxBack);
         else
@@ -214,7 +226,7 @@ namespace
         // Only what the world map draws. Nothing the game decides reads it.
         if (s.hideMapNoFly)
         {
-            if (fp::sites::ApplyPatch(fp::sig::kPatch_HideMapNoFly.name, PatchRva(fp::sig::kPatch_HideMapNoFly),
+            if (fp::sites::ApplyPatch(fp::sig::kPatch_HideMapNoFly.name, fp::sites::ResolvePatch(fp::sig::kPatch_HideMapNoFly),
                                       fp::sig::kPatch_HideMapNoFly.orig, fp::sig::kPatch_HideMapNoFly.repl,
                                       fp::sig::kPatch_HideMapNoFly.len, fp::sig::kPatch_HideMapNoFly.ctx,
                                       fp::sig::kPatch_HideMapNoFly.ctxBack))

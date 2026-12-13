@@ -13,6 +13,7 @@
 #include "game/conditions.h"
 #include "game/farhook.h"
 #include "game/mem.h"
+#include "game/signatures.h"
 #include "version.h"
 
 namespace
@@ -794,6 +795,35 @@ namespace
 
 namespace fp::sites
 {
+    uintptr_t ResolvePatch(const fp::sig::BytePatch& p)
+    {
+        if (!p.ctx) return p.rva;
+        const uintptr_t base = mem::Game().base;
+        for (const uintptr_t r : { p.rva, p.rvaAlt, p.rvaAlt2, p.rvaAlt3 })
+            if (r && mem::MatchAt(base + r - p.ctxBack, p.ctx)) return r;
+
+        size_t hits = 0;
+        const uintptr_t hit = mem::FindUnique(p.ctx, &hits);
+        if (!hit)
+        {
+            LOG("[patch] %s: the code is at none of the addresses this version knows, and a search of the game found "
+                "%s", p.name, hits ? "it in more than one place, so none of them can be trusted" : "it nowhere");
+            return p.rva;
+        }
+        const uintptr_t at = hit + p.ctxBack;
+        uint8_t cur[32] = {};
+        if (p.len > sizeof cur || !mem::Executable(at, p.len) || !mem::ReadBytes(at, cur, p.len) ||
+            memcmp(cur, p.orig, p.len) != 0)
+        {
+            LOG("[patch] %s: a search of the game found one match at +0x%llX, but it is not code this patch can "
+                "change", p.name, static_cast<unsigned long long>(mem::Rva(at)));
+            return p.rva;
+        }
+        LOG("[patch] %s: the code is at none of the addresses this version knows. A search of the game found it once, "
+            "at +0x%llX, so the patch goes there", p.name, static_cast<unsigned long long>(mem::Rva(at)));
+        return mem::Rva(at);
+    }
+
     bool ApplyPatch(const char* name, uintptr_t rva, const uint8_t* orig, const uint8_t* repl, unsigned n,
                     const char* ctx, unsigned ctxBack)
     {

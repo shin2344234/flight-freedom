@@ -86,9 +86,10 @@ It is not tested in play. Please report anything that looks wrong.
   default, turns the one branch that picks between them into a jump, so the
   zeros always go in. Only the picture changes. Requested by Sollaen.
 
-Every patch checks the bytes it is about to change and the code around them,
-and refuses on any other game build, with a line in the log rather than a
-damaged game. All are restored when the plugin unloads.
+Every patch checks the bytes it is about to change and the code around them.
+On a game build it has no address for, it searches the game for that code and
+writes only if the code is there exactly once. If it isn't, the patch refuses
+and says so in the log. All are restored when the plugin unloads.
 
 ## Installing
 
