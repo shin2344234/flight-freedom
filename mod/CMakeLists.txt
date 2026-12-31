@@ -15,6 +15,13 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # static CRT, no redist needed
 
+# Crimson Mod Menu integration: runtime detection of CrimsonModMenu.asi
+# determines whether it activates; the mod runs standalone when the host
+# is not found.
+# Directory containing crimson_mod_menu.hpp (same directory as
+# crimson_mod_menu_api.h), by default the sibling include/.
+set(FP_CMM_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include/cmm" CACHE PATH "Directory containing crimson_mod_menu.hpp")
+
 include(FetchContent)
 set(FETCHCONTENT_QUIET FALSE)
 
@@ -57,6 +64,7 @@ add_library(FlightProbe SHARED
     src/game/takeoff.cpp
     src/game/cooldown.cpp
     src/game/roof.cpp
+    src/integrations/cmm/cmm_integration.cpp
     src/resources.rc
 )
 
@@ -69,6 +77,9 @@ target_include_directories(FlightProbe PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/
 target_link_libraries(FlightProbe PRIVATE minhook)
 target_compile_definitions(FlightProbe PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 target_compile_options(FlightProbe PRIVATE /utf-8 /W3)
+
+# Include directory for the Crimson Mod Menu SDK headers.
+target_include_directories(FlightProbe PRIVATE "${FP_CMM_INCLUDE_DIR}")
 
 set_target_properties(FlightProbe PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAME "FlightFreedom")
 

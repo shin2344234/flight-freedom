@@ -10,6 +10,7 @@
 
 #include "core/log.h"
 #include "core/paths.h"
+#include "integrations/cmm/cmm_integration.h"
 #include "ini_default.h"
 #include "game/conditions.h"
 #include "game/mem.h"
@@ -418,10 +419,14 @@ namespace fp::Mod
                 "folder. This build writes one %ls.other.log and replaces it.", gone, FP_FILEBASE, FP_FILEBASE);
         Log::StartWriter();
         g_thread = CreateThread(nullptr, 0, Worker, nullptr, 0, nullptr);
+        // Crimson Mod Menu integration entry point; a no-op when
+        // CrimsonModMenu.asi is not loaded.
+        fp::cmm::Initialize();
     }
 
     void Shutdown(bool processExiting)
     {
+        fp::cmm::Shutdown(processExiting);
         g_stop.store(true);
         if (processExiting)
         {

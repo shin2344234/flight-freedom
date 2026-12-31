@@ -1,8 +1,8 @@
 # Third party notices
 
 Flight Freedom is MIT licensed (see LICENSE). It links one third party
-library, whose licence requires its copyright notice to travel with binary
-distributions.
+library and compiles against one set of SDK headers, whose licences require
+their copyright notices to travel with binary distributions.
 
 ## MinHook
 
@@ -67,4 +67,38 @@ PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
 LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## Crimson Mod Menu
+
+Optional settings UI integration via the Crimson Mod Menu SDK headers
+(crimson_mod_menu.hpp and the headers it includes), compiled into
+FlightFreedom.asi. The integration is inactive unless CrimsonModMenu.asi is
+loaded at runtime; the mod works standalone without it. Upstream:
+https://github.com/dofo7777/Crimson-Mod-Menu
+
+The full license text also travels in licenses/CrimsonModMenu-LICENSE.txt.
+
+```
+MIT License
+
+Copyright (c) 2026 dofo7777, Daebak, Ahplla, Ratrider
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
